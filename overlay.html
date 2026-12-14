@@ -1,0 +1,51 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Claude & Codex · Usage</title>
+<style>
+*{box-sizing:border-box}
+body{overflow:hidden;margin:0;background:transparent;color:#f6f5ff;font:500 16px -apple-system,BlinkMacSystemFont,Arial,sans-serif;font-variant-numeric:tabular-nums}
+main{width:520px;background:#292b3e;border:1px solid #545872;border-radius:24px;padding:20px 24px}
+header,section{display:grid;grid-template-columns:150px 1fr 1fr;gap:20px;align-items:center}
+header{color:#c8cbdf;font-size:13px;letter-spacing:1.5px;font-weight:700}
+section{height:73px;--ink:#ffbd9f}
+section+section{border-top:1px solid #484b62;--ink:#bcb1ff}
+strong{display:flex;align-items:center;gap:10px;font-size:23px;letter-spacing:-.6px}
+svg{width:26px;height:26px;color:var(--ink);fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+b{font-size:22px;color:var(--ink)}
+i{display:block;background:#494d63;height:7px;border-radius:5px;margin-top:7px;overflow:hidden}
+span{display:block;background:var(--ink);height:100%;border-radius:5px;transition:width .5s}
+footer{font-size:14px;color:#c0c4d9;padding-top:4px}
+</style>
+<main>
+<header><div>USAGE</div><div>5 HOURS</div><div>WEEKLY</div></header>
+<section><strong><svg viewBox="0 0 26 26"><path d="M13 2v22M2 13h22M5 5l16 16M5 21L21 5M9 3l8 20M3 17l20-8M3 9l20 8M9 23L17 3"/></svg>Claude</strong></section>
+<section><strong><svg viewBox="0 0 26 26"><path d="M7 7l-6 6 6 6M19 7l6 6-6 6M16 3L10 23"/></svg>Codex</strong></section>
+<footer>Waiting for T3…</footer>
+</main>
+<script>
+const rows = [...document.querySelectorAll('section')];
+for(const row of rows) row.insertAdjacentHTML('beforeend','<div><b>—</b><i><span></span></i></div>'.repeat(2));
+function render(data, now=Date.now()/1000){
+ let age=0,missing=false;
+ rows.forEach((row,n)=>{
+  const record=data?.[n] || {};
+  if(record.checked) age=Math.max(age,Math.floor((now-record.checked)/60));
+  ['session','weekly'].forEach((key,j)=>{
+   const [value,reset]=record[key] || [];
+   const valid=Number.isFinite(value) && reset>now;
+   if(!valid) missing=true;
+   row.querySelectorAll('b')[j].textContent=valid?value+'%':'—';
+   row.querySelectorAll('span')[j].style.width=(valid?value:0)+'%';
+  });
+ });
+ document.querySelector('footer').textContent='Limit used  ·  '+(missing?'Waiting for fresh T3 data':(age>=15?'Stale  ·  ':'')+'T3 checked '+(age?age+' min ago':'just now'));
+}
+function refresh(){
+ const script=document.createElement('script');
+ script.src='usage.js?t='+Date.now();
+ script.onload=()=>{render(window.usage);script.remove()};
+ script.onerror=()=>{render([]);script.remove()};
+ document.head.append(script);
+}
+refresh();setInterval(refresh,10000);
+</script>
