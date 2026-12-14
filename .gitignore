@@ -1,2 +1,7 @@
 usage.js
 usage.tmp
+settings.js
+__pycache__/
+.DS_Store
+.usage-*
+node_modules/

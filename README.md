@@ -43,6 +43,26 @@ Choose your scene, then **Sources → + → Browser**. Name it **T3 Usage** and 
 
 Click **OK**. Drag the panel into place and lock the source. The corners are transparent. For a 1920 × 1080 scene, try **X 32, Y 822** for a lower-left placement.
 
+## Customize your overlay
+
+Open **[settings.html](settings.html)** in a browser from the downloaded folder. Overlay Studio uses fictional data, so you can try options without showing your account activity.
+
+![Overlay Studio with sample percentages and appearance controls](media/studio.png)
+
+| Control | Choices |
+| --- | --- |
+| Theme | Dusk, Mint or Mono |
+| Providers | Both, Claude only or Codex only |
+| Percentage | Used or remaining. The bars follow your selection. |
+| Layout | Standard **520 × 240** or compact **520 × 166** |
+| Reset timers | Show the time until each individual limit resets |
+
+Choose **Download settings.js**. Move the downloaded file beside `overlay.html`, replacing the previous `settings.js` if present. Keep the exact filename. In OBS, update the Browser Source height if needed and refresh the source. To restore defaults, remove `settings.js` and refresh.
+
+Meters turn amber at **90% used**, including when showing the remaining allowance. The overlay respects the browser’s reduced-motion preference.
+
+> Already installed? Update the files in your existing folder, rerun `zsh install.command`, and refresh the existing OBS source. You can keep your scene and settings.
+
 ## Refresh timing
 
 **“T3 checked 2 min ago”** means the older of the available provider checks happened two minutes ago. It’s normal for the same reading to stay on screen between checks.
@@ -60,6 +80,8 @@ Once T3 writes a new reading, allow roughly **25 seconds** for it to appear. A s
 | What you see | What to check |
 | --- | --- |
 | **—** | The reading is missing or its reset time has passed. Check the provider in T3 and wait for the next refresh. |
+| **Partial data** | Only some visible windows have readings. Available meters keep working. |
+| **Check time unknown** | T3 supplied a reading without a usable check timestamp. |
 | **Stale** | A check is at least 15 minutes old. Reopen T3, then check **Usage → Limits**. |
 | **Waiting for fresh T3 data** | Run `python3 export.py` in the install folder, then refresh the OBS source. |
 | **Blank after moving the folder** | Rerun the installer and update the local file path in OBS. |
@@ -69,6 +91,17 @@ Once T3 writes a new reading, allow roughly **25 seconds** for it to appear. A s
 The exporter reads `~/.t3/caches/claudeAgent.json` and `~/.t3/caches/codex.json`. It copies only numeric percentages and timestamps into a Git-ignored `usage.js` file. The overlay requires no API keys, Twitch login, or web server. Viewers see the percentages you put on screen.
 
 T3’s internal cache format may change between versions. This independent project is licensed under [MIT](LICENSE).
+
+## Development
+
+Check the animation loop with `python3 tests/check_loop.py` (requires FFmpeg). Run the exporter tests with `python3 -B -m unittest discover -s tests`. For the browser checks, install Node.js 22+ and Chrome, then run the following from the project folder. These tests use a temporary folder and fictional data.
+
+```sh
+npm install --no-save --no-package-lock puppeteer-core@26.1.0
+node tests/browser.cjs
+```
+
+Set `CHROME` to your Chrome executable if it’s outside the usual macOS location. The exporter and OBS source do not require Node.js.
 
 ## Uninstall
 

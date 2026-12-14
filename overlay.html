@@ -3,6 +3,7 @@
 <title>Claude & Codex · Usage</title>
 <style>
 *{box-sizing:border-box}
+html{color-scheme:dark;background:transparent}
 body{overflow:hidden;margin:0;background:transparent;color:#f6f5ff;font:500 16px -apple-system,BlinkMacSystemFont,Arial,sans-serif;font-variant-numeric:tabular-nums}
 main{width:520px;background:#292b3e;border:1px solid #545872;border-radius:24px;padding:20px 24px}
 header,section{display:grid;grid-template-columns:150px 1fr 1fr;gap:20px;align-items:center}
@@ -15,6 +16,25 @@ b{font-size:22px;color:var(--ink)}
 i{display:block;background:#494d63;height:7px;border-radius:5px;margin-top:7px;overflow:hidden}
 span{display:block;background:var(--ink);height:100%;border-radius:5px;transition:width .5s}
 footer{font-size:14px;color:#c0c4d9;padding-top:4px}
+[hidden]{display:none}
+body.mint main{background:#152f34;border-color:#436568}
+body.mint section{--ink:#92efd4}
+body.mint section+section{--ink:#9cd7ff}
+body.mono main{background:#202124;border-color:#515459}
+body.mono section{--ink:#fafafa}
+section:first-of-type[hidden]+section{border:0}
+section>div{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:0 4px}
+time{text-align:right;color:#d3d9e6;font-size:12px;white-space:nowrap}
+i{grid-column:1/-1}
+[data-alert] b{color:#ffcb80}
+[data-alert] span{background:#ffcb80}
+body.compact main{padding:12px 20px;border-radius:18px}
+.compact section{height:50px}
+.compact strong,.compact b{font-size:19px}
+.compact svg{width:22px;height:22px}
+.compact i{margin-top:2px;height:5px}
+.compact footer{font-size:12px}
+@media(prefers-reduced-motion:reduce){span{transition:none}}
 </style>
 <main>
 <header><div>USAGE</div><div>5 HOURS</div><div>WEEKLY</div></header>
@@ -22,30 +42,83 @@ footer{font-size:14px;color:#c0c4d9;padding-top:4px}
 <section><strong><svg viewBox="0 0 26 26"><path d="M7 7l-6 6 6 6M19 7l6 6-6 6M16 3L10 23"/></svg>Codex</strong></section>
 <footer>Waiting for T3…</footer>
 </main>
+<script src="settings.js"></script>
 <script>
+const params = new URLSearchParams(location.search);
+const option = key => params.get(key) ?? window.overlaySettings?.[key];
+const remaining = option('mode') === 'remaining';
+const timers = option('timers') === '1';
+const demo = params.get('demo') === '1';
 const rows = [...document.querySelectorAll('section')];
-for(const row of rows) row.insertAdjacentHTML('beforeend','<div><b>—</b><i><span></span></i></div>'.repeat(2));
-function render(data, now=Date.now()/1000){
- let age=0,missing=false;
- rows.forEach((row,n)=>{
-  const record=data?.[n] || {};
-  if(record.checked) age=Math.max(age,Math.floor((now-record.checked)/60));
-  ['session','weekly'].forEach((key,j)=>{
-   const [value,reset]=record[key] || [];
-   const valid=Number.isFinite(value) && reset>now;
-   if(!valid) missing=true;
-   row.querySelectorAll('b')[j].textContent=valid?value+'%':'—';
-   row.querySelectorAll('span')[j].style.width=(valid?value:0)+'%';
+const footer = document.querySelector('footer');
+const theme = option('theme');
+if (['mint', 'mono'].includes(theme)) document.body.classList.add(theme);
+document.body.classList.toggle('compact', option('compact') === '1');
+document.querySelector('header div').textContent = remaining ? 'REMAINING' : 'USAGE';
+rows[0].hidden = option('provider') === 'codex';
+rows[1].hidden = option('provider') === 'claude';
+for (const row of rows) {
+  row.insertAdjacentHTML('beforeend',
+    '<div><b>—</b><time></time><i><span></span></i></div>'.repeat(2));
+}
+
+function countdown(seconds) {
+  const minutes = Math.ceil(seconds / 60);
+  if (minutes < 60) return minutes + 'm';
+  const hours = Math.floor(minutes / 60);
+  return hours >= 24 ? Math.floor(hours / 24) + 'd ' + hours % 24 + 'h'
+                     : hours + 'h ' + minutes % 60 + 'm';
+}
+
+function render(data, now = Date.now() / 1000) {
+  let age = 0, missing = 0, validCount = 0, unknown = false;
+  rows.forEach((row, n) => {
+    if (row.hidden) return;
+    const record = data?.[n] || {};
+    let active = false;
+    ['session', 'weekly'].forEach((key, j) => {
+      const [used, reset] = Array.isArray(record[key]) ? record[key] : [];
+      const valid = Number.isFinite(used) && used >= 0 && used <= 100 &&
+                    Number.isFinite(reset) && reset > now;
+      if (valid) { active = true; validCount++; } else missing++;
+      const value = valid ? Math.round((remaining ? 100 - used : used) * 10) / 10 : 0;
+      const cell = row.children[j + 1];
+      cell.toggleAttribute('data-alert', valid && used >= 90);
+      cell.querySelector('b').textContent = valid ? value + '%' : '—';
+      cell.querySelector('span').style.width = value + '%';
+      cell.querySelector('time').textContent = valid && timers ? '↻ ' + countdown(reset - now) : '';
+    });
+    if (!active) return;
+    if (!Number.isFinite(record.checked) || record.checked <= 0 || record.checked > now + 60) unknown = true;
+    else age = Math.max(age, Math.floor((now - record.checked) / 60));
   });
- });
- document.querySelector('footer').textContent='Limit used  ·  '+(missing?'Waiting for fresh T3 data':(age>=15?'Stale  ·  ':'')+'T3 checked '+(age?age+' min ago':'just now'));
+  const status = [remaining ? 'Limit left' : 'Limit used'];
+  if (demo) status.push('Sample data');
+  else if (!validCount) status.push('Waiting for fresh T3 data');
+  else {
+    if (missing) status.push('Partial data');
+    if (age >= 15) status.push('Stale');
+    if (unknown) status.push('Check time unknown');
+    else status.push('T3 checked ' + (age ? age + ' min ago' : 'just now'));
+  }
+  footer.textContent = status.join('  ·  ');
 }
-function refresh(){
- const script=document.createElement('script');
- script.src='usage.js?t='+Date.now();
- script.onload=()=>{render(window.usage);script.remove()};
- script.onerror=()=>{render([]);script.remove()};
- document.head.append(script);
+
+function refresh() {
+  const script = document.createElement('script');
+  script.src = 'usage.js?t=' + Date.now();
+  window.usage = undefined;
+  script.onload = script.onerror = () => {
+    render(window.usage);
+    script.remove();
+    setTimeout(refresh, 10000);
+  };
+  document.head.append(script);
 }
-refresh();setInterval(refresh,10000);
+if (demo) {
+  const now = Date.now() / 1000;
+  render([[67, 32], [42, 18]].map(([a,b], n) => ({
+    checked: now, session: [a, now + 8400 + n * 3600], weekly: [b, now + 357000 + n * 86400]
+  })), now);
+} else refresh();
 </script>

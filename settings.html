@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overlay studio · T3 OBS</title>
+<style>
+:root{color-scheme:dark;--ink:#f7f5ff;--soft:#c2bfd5;--edge:#3f4055;--lilac:#c4b5ff}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 85% 0,#2c2744,transparent 60%),#13141e;color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+main{max-width:1110px;margin:auto;padding:clamp(22px,5vw,64px) 24px}
+header,figcaption,.title{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding-bottom:28px}
+.eyebrow,figcaption{font:600 12px/1.5 ui-monospace,monospace;letter-spacing:1.4px;text-transform:uppercase;color:var(--lilac)}
+.eyebrow::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#ffbfa6;margin-right:10px}
+h1{font-size:clamp(32px,5vw,52px);letter-spacing:-.05em;line-height:1.1;margin:8px 0}
+form{display:grid;grid-template-columns:minmax(0,1fr) minmax(324px,380px);gap:24px;align-items:start}
+article,aside{min-width:0;border-radius:24px;background:#202130;border:1px solid var(--edge);overflow:hidden}
+aside,.instructions{padding:24px}
+figure{margin:0}
+figcaption{padding:19px 24px;border-bottom:1px solid var(--edge)}
+output{letter-spacing:.4px;color:var(--soft)}
+.stage{background-color:#161722;background-image:radial-gradient(#36364c 1px,transparent 1px);background-size:18px 18px;padding:34px 16px;display:grid;place-items:center;min-height:312px}
+#frame{position:relative;width:100%;max-width:520px}
+iframe{color-scheme:dark;position:absolute;left:0;top:0;border:0;transform-origin:top left}
+.instructions{border-top:1px solid var(--edge)}
+h2{margin:0;font-size:20px;letter-spacing:-.5px}
+ol{margin:12px 0 0;color:var(--soft);padding-left:22px}
+li+li{margin-top:8px}
+li::marker{color:var(--lilac);font-weight:bold}
+code{color:var(--ink);font-size:.9em}
+fieldset{border:0;padding:0;margin:19px 0 0;min-width:0}
+legend,.timer{font-size:14px;font-weight:600;color:var(--soft)}
+legend{padding:0;margin-bottom:7px}
+.options{display:flex;gap:4px;background:#151622;border:1px solid var(--edge);border-radius:13px;padding:4px}
+.options label{flex:1;position:relative}
+label,button{cursor:pointer}
+.options input{position:absolute;opacity:0;width:1px;height:1px}
+.options span{display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;padding:9px 0;border-radius:8px;color:var(--soft)}
+.options label:hover span{background:#2a2b40}
+.options input:checked+span{background:#46405f;color:white;font-weight:600}
+.options input:focus-visible+span,button:focus-visible{outline:2px solid var(--lilac);outline-offset:2px}
+i{width:13px;height:13px;border-radius:50%;background:linear-gradient(120deg,#ffbda3 50%,#bcb1ff 50%)}
+.mint{background:linear-gradient(120deg,#abf3cf 50%,#8ecfe8 50%)}
+.mono{background:linear-gradient(120deg,#eee 50%,#aaa 50%)}
+.timer{margin:20px 0;display:flex;align-items:center;justify-content:space-between}
+.timer input{width:20px;height:20px;accent-color:var(--lilac);margin:0}
+button{background:none;border:none;color:var(--lilac);font:inherit;font-size:14px;padding:4px}
+button[type=submit]{background:var(--lilac);color:#211b35;padding:14px;border-radius:13px;width:100%;font-weight:700;font-size:16px}
+button:hover{filter:brightness(1.1)}
+#notice{font-size:14px;color:#a8eed5;margin:10px 0 0}
+#notice:empty{display:none}
+@media(max-width:880px){main{max-width:660px}form{grid-template-columns:1fr;gap:16px}article{display:contents}figure,.instructions{background:#202130;border-radius:20px;overflow:hidden}.instructions{order:3}aside,figcaption{padding:18px}.stage{min-height:0;padding:22px 12px}}
+@media(max-width:450px){main{padding:22px 12px}.options span{font-size:13px}figcaption{font-size:11px}}
+</style>
+</head>
+<body>
+<main>
+<header><div><div class="eyebrow">T3 Code &nbsp; / &nbsp; OBS Studio</div><h1>Overlay studio</h1></div></header>
+<form>
+<article>
+<figure>
+<figcaption>Sample preview <output id="dimensions"></output></figcaption>
+<div class="stage"><div id="frame"><iframe title="Overlay preview with fictional usage" width="520" height="240"></iframe></div></div>
+</figure>
+<div class="instructions">
+<h2>Apply to OBS</h2>
+<ol>
+<li>Download <code>settings.js</code> and put it beside <code>overlay.html</code>. Replace the previous settings file, keeping the exact name.</li>
+<li>Set your OBS Browser Source to the size shown above.</li>
+<li>Refresh the source to see your changes with real usage.</li>
+</ol>
+</div>
+</article>
+<aside>
+<div class="title"><h2>Appearance</h2><button type="reset">Reset defaults</button></div>
+<fieldset><legend>Theme</legend><div class="options">
+<label><input type="radio" name="theme" value="dusk" checked><span><i></i>Dusk</span></label>
+<label><input type="radio" name="theme" value="mint"><span><i class="mint"></i>Mint</span></label>
+<label><input type="radio" name="theme" value="mono"><span><i class="mono"></i>Mono</span></label>
+</div></fieldset>
+<fieldset><legend>Providers</legend><div class="options">
+<label><input type="radio" name="provider" value="both" checked><span>Both</span></label>
+<label><input type="radio" name="provider" value="claude"><span>Claude</span></label>
+<label><input type="radio" name="provider" value="codex"><span>Codex</span></label>
+</div></fieldset>
+<fieldset><legend>Percentage</legend><div class="options">
+<label><input type="radio" name="mode" value="used" checked><span>Used</span></label>
+<label><input type="radio" name="mode" value="remaining"><span>Remaining</span></label>
+</div></fieldset>
+<fieldset><legend>Layout</legend><div class="options">
+<label><input type="radio" name="compact" value="0" checked><span>Standard</span></label>
+<label><input type="radio" name="compact" value="1"><span>Compact</span></label>
+</div></fieldset>
+<label class="timer">Show reset countdowns <input type="checkbox" name="timers" value="1"></label>
+<button type="submit">Download settings.js ↓</button>
+<p role="status" id="notice"></p>
+</aside>
+</form>
+</main>
+<script>
+const form = document.querySelector('form');
+const frame = document.querySelector('#frame');
+const preview = frame.querySelector('iframe');
+const notice = document.querySelector('#notice');
+
+function options() {
+  return {timers: '0', ...Object.fromEntries(new FormData(form))};
+}
+
+function scalePreview() {
+  const scale = Math.min(1, frame.clientWidth / 520);
+  preview.style.transform = 'scale(' + scale + ')';
+  frame.style.height = scale * Number(preview.height) + 'px';
+}
+
+function update() {
+  const settings = options();
+  preview.height = settings.compact === '1' ? '166' : '240';
+  document.querySelector('#dimensions').textContent = '520 × ' + preview.height + ' px';
+  preview.src = 'overlay.html?' + new URLSearchParams({demo: '1', ...settings});
+  notice.textContent = '';
+  scalePreview();
+}
+
+form.addEventListener('change', update);
+form.addEventListener('reset', () => requestAnimationFrame(update));
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  const contents = 'window.overlaySettings = ' + JSON.stringify(options(), null, 2) + ';\n';
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([contents], {type: 'text/javascript'}));
+  link.download = 'settings.js';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+  notice.textContent = 'Save settings.js beside overlay.html, then refresh OBS.';
+});
+new ResizeObserver(scalePreview).observe(frame);
+update();
+</script>
+</body>
+</html>
