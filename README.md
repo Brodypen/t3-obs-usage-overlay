@@ -1,30 +1,75 @@
+<div align="center">
+
 # T3 OBS Usage Overlay
 
-Show Claude Code and OpenAI Codex usage on a Twitch stream with a local OBS Browser Source. The pastel dark panel displays the percentage **used** in each provider’s five-hour and weekly windows.
+**Show your Claude and Codex limits on stream.**
 
-![Overlay preview with sample percentages](preview.png)
+[![Animated demo of the pastel Claude and Codex meters filling with sample data](media/demo.gif)](https://github.com/Brodypen/t3-obs-usage-overlay/raw/refs/heads/main/media/demo.mp4)
 
-## Set up on macOS
+[**Download for macOS**](https://github.com/Brodypen/t3-obs-usage-overlay/archive/refs/heads/main.zip)　·　[**Watch in 1080p**](https://github.com/Brodypen/t3-obs-usage-overlay/raw/refs/heads/main/media/demo.mp4)　·　[**Setup**](#setup)　·　[**Refresh timing**](#refresh-timing)
 
-You need OBS Studio with Browser Source, Python 3.9+, and T3 Code with provider usage reporting enabled. Open T3 and sign in to the providers you want to show.
+</div>
 
-1. Download the [ZIP](https://github.com/Brodypen/t3-obs-usage-overlay/archive/refs/heads/main.zip) and extract it to a permanent folder, or clone this repository.
-2. Open Terminal in the extracted folder and run `zsh install.command`. This installs a per-user launchd job called `local.t3.usage-overlay`. Only one installation can run at a time.
-3. In OBS, select **Sources → + → Browser**. Enable **Local file** and pick **overlay.html** from that folder.
-4. Set width to **520**, height to **240**, and click **OK**. Drag the panel to position it in your scene.
+Add a compact panel to your Twitch stream or recording with one OBS Browser Source. Each bar shows the **percentage used** of a five-hour or weekly allowance. At 67% used, you have 33% left in that window.
 
-Keep T3 running so it can refresh its data. If you move the folder, rerun the installer and update the OBS source path.
+The demo uses animated sample readings. Your overlay shows the latest values T3 Code has saved.
 
-## How it works
+## Setup
 
-Every 15 seconds the exporter reads the session and weekly windows from `~/.t3/caches/claudeAgent.json` and `~/.t3/caches/codex.json`. The overlay reloads the numeric snapshot every 10 seconds. The footer shows the oldest available provider check. T3 controls when the underlying data updates. Readings older than 15 minutes are marked stale. A dash means a reading is missing or its reset time has passed.
+You’ll need **macOS**, **Python 3.9+**, **OBS Studio** with Browser Source, and **T3 Code**. Open T3 and check **Usage → Limits** for the providers you want to display.
 
-No web server, API key, or Twitch login is needed. The generated usage.js file contains only percentages and timestamps and is ignored by Git. The preview uses fictional data. Anyone watching your stream can see the displayed percentages.
+### 1 · Install the local updater
 
-T3’s local cache format can change. If the panel stays blank, check that T3 itself shows usage, run `python3 export.py` from this directory, and refresh the OBS source. If the installer cannot write to a protected macOS folder, move the project to a development folder under your home directory and reinstall.
+Extract the ZIP to a permanent folder and run `zsh install.command` in Terminal from that folder. Or install with Git directly from Terminal using the commands below.
 
-## Remove
+```sh
+git clone https://github.com/Brodypen/t3-obs-usage-overlay.git
+cd t3-obs-usage-overlay
+zsh install.command
+```
 
-Run `zsh uninstall.command` in the project folder to unload the updater and delete its launch configuration and snapshot. Remove the Browser Source in OBS.
+This creates a per-user macOS LaunchAgent named `local.t3.usage-overlay`. It starts at login. Only one installation can run per user.
 
-Independent community project. MIT licensed.
+### 2 · Add the panel to OBS
+
+Choose your scene, then **Sources → + → Browser**. Name it **T3 Usage** and apply these settings.
+
+| Browser Source setting | Value |
+| --- | --- |
+| Local file | Enabled |
+| File | `overlay.html` in the installation folder |
+| Width | 520 px |
+| Height | 240 px |
+
+Click **OK**. Drag the panel into place and lock the source. The corners are transparent. For a 1920 × 1080 scene, try **X 32, Y 822** for a lower-left placement.
+
+## Refresh timing
+
+**“T3 checked 2 min ago”** means the older of the available provider checks happened two minutes ago. It’s normal for the same reading to stay on screen between checks.
+
+| Stage | When it runs |
+| --- | --- |
+| T3 Code checks providers | About every 5 minutes by default in the tested build. Timing can vary with settings and activity. |
+| Local updater reads T3’s cache | Every 15 seconds while your Mac is awake |
+| OBS panel reads the snapshot | Every 10 seconds while the source is loaded |
+
+Once T3 writes a new reading, allow roughly **25 seconds** for it to appear. A session reset can happen before the next check.
+
+## Troubleshooting
+
+| What you see | What to check |
+| --- | --- |
+| **—** | The reading is missing or its reset time has passed. Check the provider in T3 and wait for the next refresh. |
+| **Stale** | A check is at least 15 minutes old. Reopen T3, then check **Usage → Limits**. |
+| **Waiting for fresh T3 data** | Run `python3 export.py` in the install folder, then refresh the OBS source. |
+| **Blank after moving the folder** | Rerun the installer and update the local file path in OBS. |
+
+## What stays local
+
+The exporter reads `~/.t3/caches/claudeAgent.json` and `~/.t3/caches/codex.json`. It copies only numeric percentages and timestamps into a Git-ignored `usage.js` file. The overlay requires no API keys, Twitch login, or web server. Viewers see the percentages you put on screen.
+
+T3’s internal cache format may change between versions. This independent project is licensed under [MIT](LICENSE).
+
+## Uninstall
+
+Run `zsh uninstall.command` in the installation folder to remove the updater and its snapshot. Remove the Browser Source from OBS, then delete the folder if desired.
